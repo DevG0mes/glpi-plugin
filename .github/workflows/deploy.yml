@@ -8,21 +8,84 @@ on:
 jobs:
   deploy:
     runs-on: self-hosted
+    env:
+      GLPI_PLUGIN_DIR_LINUX: /var/www/html/glpi/plugins/meuplugin
+      GLPI_PLUGIN_DIR_WINDOWS: C:\glpi\plugins\meuplugin
     
     steps:
       - name: Checkout do código
         uses: actions/checkout@v4
 
-      - name: Atualizar arquivos no GLPI
+      - name: Atualizar arquivos no GLPI (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
         run: |
-          # Define o caminho do plugin no servidor
-          PLUGIN_DIR="/var/www/html/glpi/plugins/meuplugin"
-          
-          # Cria a pasta caso não exista
-          sudo mkdir -p $PLUGIN_DIR
-          
-          # Copia os arquivos ignorando pastas do git
-          sudo rsync -av --exclude='.git' --exclude='.github' ./ $PLUGIN_DIR/
-          
-          # Ajusta as permissões para o servidor web (Apache/Nginx)
-          sudo chown -R www-data:www-data $PLUGIN_DIR
+          set -euo pipefail
+
+          PLUGIN_DIR="${GLPI_PLUGIN_DIR_LINUX}"
+
+          if [ -z "${PLUGIN_DIR}" ]; then
+            echo "A variável GLPI_PLUGIN_DIR_LINUX não foi definida."
+            exit 1
+          fi
+
+          if command -v sudo >/dev/null 2>&1; then
+            SUDO="sudo"
+          else
+            SUDO=""
+          fi
+
+          ${SUDO} mkdir -p "${PLUGIN_DIR}"
+
+          if command -v rsync >/dev/null 2>&1; then
+            ${SUDO} rsync -av --delete \
+              --exclude='.git' \
+              --exclude='.github' \
+              "./" "${PLUGIN_DIR}/"
+          else
+            TMP_DIR="$(mktemp -d)"
+            trap 'rm -rf "${TMP_DIR}"' EXIT
+
+            tar \
+              --exclude='.git' \
+              --exclude='.github' \
+              -cf "${TMP_DIR}/plugin.tar" .
+
+            ${SUDO} tar -xf "${TMP_DIR}/plugin.tar" -C "${PLUGIN_DIR}"
+          fi
+
+          if id -u www-data >/dev/null 2>&1; then
+            ${SUDO} chown -R www-data:www-data "${PLUGIN_DIR}"
+          fi
+
+      - name: Atualizar arquivos no GLPI (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $pluginDir = $env:GLPI_PLUGIN_DIR_WINDOWS
+
+          if ([string]::IsNullOrWhiteSpace($pluginDir)) {
+            throw "A variável GLPI_PLUGIN_DIR_WINDOWS não foi definida."
+          }
+
+          if (-not (Test-Path -LiteralPath $pluginDir)) {
+            New-Item -ItemType Directory -Path $pluginDir -Force | Out-Null
+          }
+
+          $sourceDir = (Get-Location).Path
+          $excludeDirs = @('.git', '.github')
+
+          Get-ChildItem -LiteralPath $sourceDir -Force | Where-Object {
+            $_.Name -notin $excludeDirs
+          } | ForEach-Object {
+            $destination = Join-Path $pluginDir $_.Name
+
+            if ($_.PSIsContainer) {
+              robocopy $_.FullName $destination /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null
+              if ($LASTEXITCODE -ge 8) {
+                throw "Falha ao copiar a pasta $($_.FullName). Código: $LASTEXITCODE"
+              }
+            } else {
+              Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
+            }
+          }
