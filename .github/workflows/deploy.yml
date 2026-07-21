@@ -11,6 +11,7 @@ jobs:
     env:
       GLPI_PLUGIN_DIR_LINUX: /var/www/html/glpi/plugins/meuplugin
       GLPI_PLUGIN_DIR_WINDOWS: C:\glpi\plugins\meuplugin
+      GLPI_BASE_URL: "http://192.168.1.98"
     
     steps:
       - name: Checkout do código
@@ -88,4 +89,62 @@ jobs:
             } else {
               Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
             }
+          }
+
+      - name: Validar plugin no GLPI (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PLUGIN_DIR="${GLPI_PLUGIN_DIR_LINUX}"
+
+          test -f "${PLUGIN_DIR}/setup.php"
+          test -f "${PLUGIN_DIR}/inc/BrandingAssets.php"
+          test -f "${PLUGIN_DIR}/public/css/psi.css"
+          test -f "${PLUGIN_DIR}/public/js/psi.js"
+
+          echo "Arquivos principais do plugin encontrados em ${PLUGIN_DIR}."
+
+          if [ -n "${GLPI_BASE_URL}" ]; then
+            curl --fail --silent --show-error "${GLPI_BASE_URL}/plugins/meuplugin/css/psi.css" > /dev/null
+            curl --fail --silent --show-error "${GLPI_BASE_URL}/plugins/meuplugin/js/psi.js" > /dev/null
+            echo "Assets HTTP do plugin respondendo em ${GLPI_BASE_URL}."
+          else
+            echo "GLPI_BASE_URL não definida. Validação HTTP ignorada."
+          fi
+
+      - name: Validar plugin no GLPI (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $pluginDir = $env:GLPI_PLUGIN_DIR_WINDOWS
+
+          $requiredFiles = @(
+            'setup.php',
+            'inc\BrandingAssets.php',
+            'public\css\psi.css',
+            'public\js\psi.js'
+          )
+
+          foreach ($relativePath in $requiredFiles) {
+            $absolutePath = Join-Path $pluginDir $relativePath
+
+            if (-not (Test-Path -LiteralPath $absolutePath)) {
+              throw "Arquivo obrigatório não encontrado: $absolutePath"
+            }
+          }
+
+          Write-Host "Arquivos principais do plugin encontrados em $pluginDir."
+
+          if (-not [string]::IsNullOrWhiteSpace($env:GLPI_BASE_URL)) {
+            $cssUrl = "$($env:GLPI_BASE_URL)/plugins/meuplugin/css/psi.css"
+            $jsUrl = "$($env:GLPI_BASE_URL)/plugins/meuplugin/js/psi.js"
+
+            Invoke-WebRequest -Uri $cssUrl -UseBasicParsing | Out-Null
+            Invoke-WebRequest -Uri $jsUrl -UseBasicParsing | Out-Null
+
+            Write-Host "Assets HTTP do plugin respondendo em $($env:GLPI_BASE_URL)."
+          } else {
+            Write-Host "GLPI_BASE_URL não definida. Validação HTTP ignorada."
           }
