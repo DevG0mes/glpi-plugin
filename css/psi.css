@@ -1,0 +1,381 @@
+:root {
+    --psi-brand-950: #050505;
+    --psi-brand-900: #111111;
+    --psi-brand-700: #262626;
+    --psi-brand-500: #ff8a1c;
+    --psi-brand-400: #ff9d3f;
+    --psi-brand-300: #ffbc73;
+    --psi-surface-0: #ffffff;
+    --psi-surface-1: #f7f8fa;
+    --psi-surface-2: #edf1f5;
+    --psi-text-strong: #151515;
+    --psi-text-soft: #5f6774;
+    --psi-border: rgba(17, 17, 17, 0.08);
+    --psi-shadow-soft: 0 18px 40px rgba(17, 17, 17, 0.08);
+    --psi-shadow-focus: 0 0 0 4px rgba(255, 138, 28, 0.18);
+    --psi-radius-lg: 20px;
+    --psi-radius-md: 14px;
+    --psi-radius-sm: 10px;
+    --psi-transition: 180ms ease;
+    --glpi-logo: url('/plugins/meuplugin/img/LogoPsi.jpg');
+    --glpi-logo-reduced: url('/plugins/meuplugin/img/LogoPsi.jpg');
+    --glpi-logo-light-login: url('/plugins/meuplugin/img/LogoPsi.jpg');
+    --glpi-logo-dark-login: url('/plugins/meuplugin/img/LogoPsi.jpg');
+    --glpi-mainmenu-bg: #0b0b0d;
+    --glpi-mainmenu-fg: #f5f5f5;
+    --glpi-mainmenu-fg-muted: rgba(245, 245, 245, 0.74);
+    --glpi-mainmenu-active-bg: rgba(255, 138, 28, 0.18);
+    --tblr-primary: var(--psi-brand-500) !important;
+    --tblr-primary-rgb: 255, 138, 28 !important;
+    --tblr-primary-darken: #dc6e07 !important;
+    --tblr-primary-lt: rgba(255, 138, 28, 0.14) !important;
+}
+
+body,
+body.welcome-anonymous,
+body.vertical-layout {
+    background:
+        radial-gradient(circle at top left, rgba(255, 138, 28, 0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(255, 138, 28, 0.08), transparent 24%),
+        linear-gradient(180deg, #fbfbfc 0%, #f2f4f7 100%);
+    color: var(--psi-text-strong);
+}
+
+#page,
+.page-wrapper,
+.page-body,
+.layout-fluid,
+.main-content-card,
+.container-fluid,
+.container-tight {
+    background-color: transparent !important;
+}
+
+.sidebar,
+.topbar,
+.navbar.navbar-vertical {
+    background:
+        linear-gradient(180deg, rgba(255, 138, 28, 0.16) 0%, rgba(255, 138, 28, 0) 18%),
+        linear-gradient(180deg, #050505 0%, #171717 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.12);
+}
+
+.navbar.d-print-none.sticky-lg-top,
+.header-container {
+    background: rgba(255, 255, 255, 0.76) !important;
+    backdrop-filter: blur(16px);
+}
+
+.navbar.d-print-none.sticky-lg-top {
+    border-bottom: 1px solid rgba(17, 17, 17, 0.08) !important;
+}
+
+.sidebar .navbar-brand,
+.sidebar .nav-link,
+.sidebar .nav-link .fas,
+.sidebar .nav-link .ti,
+.sidebar .nav-link .nav-link-title,
+.sidebar .navbar-toggler,
+.topbar .nav-link,
+.topbar .navbar-toggler,
+.navbar-vertical .navbar-brand,
+.navbar-vertical .nav-link,
+.navbar-vertical .nav-link .fas,
+.navbar-vertical .nav-link .ti,
+.navbar-vertical .nav-link .nav-link-title,
+.navbar-vertical .navbar-toggler {
+    color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.sidebar #navbar-menu .nav-item .nav-link,
+.navbar-vertical .nav-link {
+    border-radius: 12px !important;
+    margin: 3px 10px !important;
+    padding: 11px 14px !important;
+    border-left: 0 !important;
+    transition:
+        background-color var(--psi-transition),
+        transform var(--psi-transition),
+        color var(--psi-transition),
+        box-shadow var(--psi-transition) !important;
+}
+
+.sidebar #navbar-menu .nav-item:hover .nav-link,
+.sidebar #navbar-menu .nav-item .nav-link.active,
+.sidebar #navbar-menu .nav-item .nav-link.show,
+.navbar-vertical .nav-link:hover,
+.navbar-vertical .nav-link.active,
+.navbar-vertical .show > .nav-link {
+    background: linear-gradient(90deg, rgba(255, 138, 28, 0.24), rgba(255, 138, 28, 0.12)) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 183, 102, 0.15);
+    transform: translateX(2px);
+}
+
+.sidebar #navbar-menu .nav-item .dropdown-menu,
+.sidebar #navbar-menu .nav-item .nav-link.active + .dropdown-menu,
+.sidebar #navbar-menu .nav-item .nav-link.show + .dropdown-menu {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-radius: 16px !important;
+}
+
+.sidebar .navbar-brand,
+.navbar-vertical .navbar-brand {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1rem;
+}
+
+.sidebar .navbar-brand .glpi-logo,
+.sidebar .glpi-logo,
+.glpi-logo,
+.navbar-brand .glpi-logo,
+.login-logo .glpi-logo {
+    display: inline-block !important;
+    width: min(220px, 100%) !important;
+    height: 56px !important;
+    background: var(--glpi-logo) no-repeat center !important;
+    background-size: contain !important;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.18));
+    color: transparent !important;
+}
+
+.sidebar .glpi-logo {
+    width: 140px !important;
+}
+
+body.navbar-collapsed .sidebar .navbar-brand .glpi-logo,
+body.navbar-collapsed .sidebar .glpi-logo {
+    width: 40px !important;
+    height: 40px !important;
+    background-image: url('/plugins/meuplugin/img/LogoPsi.jpg') !important;
+    background-size: 250% auto !important;
+    background-position: left center !important;
+    border-radius: 12px;
+}
+
+.navbar-brand .glpi-logo::before,
+.login-logo .glpi-logo::before,
+.text-center .glpi-logo::before {
+    content: "" !important;
+}
+
+.card,
+.table-card,
+.tab_cadre_fixe,
+.tab_cadre_postonly,
+.ticket-timeline .timeline-item,
+.dropdown-menu,
+.kanban .kanban-item,
+.main-content-card,
+.tab-content.card,
+.alert,
+.toast,
+.modal-content {
+    border: 1px solid var(--psi-border) !important;
+    border-radius: var(--psi-radius-lg) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: var(--psi-shadow-soft) !important;
+}
+
+.card-header,
+.card-footer,
+.tab_cadre_fixe .headerRow,
+.dropdown-menu .dropdown-header,
+.modal-header,
+.modal-footer {
+    background: transparent !important;
+    border-color: rgba(17, 17, 17, 0.06) !important;
+}
+
+.btn,
+.form-control,
+.form-select,
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple,
+.input-group-text {
+    border-radius: var(--psi-radius-md) !important;
+    transition:
+        border-color var(--psi-transition),
+        box-shadow var(--psi-transition),
+        transform var(--psi-transition) !important;
+}
+
+.btn-primary,
+.btn-outline-primary:hover,
+.btn-ghost-primary:hover,
+.btn-icon.active,
+.page-item.active .page-link {
+    background: linear-gradient(135deg, var(--psi-brand-400), var(--psi-brand-500)) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 26px rgba(255, 138, 28, 0.22);
+}
+
+.btn-primary:hover,
+.btn-outline-primary:hover,
+.btn-ghost-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 32px rgba(255, 138, 28, 0.3);
+}
+
+.btn:focus,
+.form-control:focus,
+.form-select:focus,
+.select2-container--focus .select2-selection,
+a:focus-visible,
+.page-link:focus {
+    box-shadow: var(--psi-shadow-focus) !important;
+    outline: none !important;
+}
+
+.form-control,
+.form-select,
+.input-group-text,
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid rgba(17, 17, 17, 0.1) !important;
+    min-height: 44px;
+}
+
+.breadcrumb,
+.nav-tabs,
+.nav-tabs .nav-link {
+    background: transparent !important;
+}
+
+.nav-tabs .nav-link {
+    border: 0 !important;
+    border-radius: 999px !important;
+    color: var(--psi-text-soft) !important;
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-link:hover {
+    background: rgba(255, 138, 28, 0.12) !important;
+    color: var(--psi-brand-500) !important;
+}
+
+.table,
+.tab_cadre_fixe table,
+.tab_cadre_fixe table tbody,
+.tab_cadre_fixe table tr {
+    background: transparent !important;
+}
+
+.table thead th,
+.tab_cadre_fixe th {
+    background: rgba(17, 17, 17, 0.04) !important;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.06) !important;
+    color: var(--psi-text-strong) !important;
+    font-weight: 700;
+}
+
+.table tbody tr,
+.tab_cadre_fixe tr {
+    transition:
+        background-color var(--psi-transition),
+        transform var(--psi-transition);
+}
+
+.table tbody tr:hover,
+.tab_cadre_fixe tr:hover {
+    background: rgba(255, 138, 28, 0.05) !important;
+}
+
+.badge,
+.tag,
+.status,
+.avatar {
+    border-radius: 999px !important;
+}
+
+.page-title,
+h1,
+h2,
+h3 {
+    letter-spacing: -0.02em;
+    color: var(--psi-text-strong);
+}
+
+.main-content-card,
+.card-login,
+.login-card {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-radius: 28px !important;
+    border: 1px solid rgba(17, 17, 17, 0.08) !important;
+    box-shadow: 0 30px 60px rgba(17, 17, 17, 0.12) !important;
+    overflow: hidden;
+}
+
+.main-content-card::before,
+.card-login::before,
+.login-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 138, 28, 0.12), transparent 45%);
+    pointer-events: none;
+}
+
+.page-anonymous .btn-primary,
+.welcome-anonymous .btn-primary {
+    min-height: 48px;
+    font-weight: 700;
+}
+
+.page-body,
+main#page {
+    position: relative;
+}
+
+.page-body::after,
+main#page::after {
+    content: "";
+    position: fixed;
+    inset: auto -120px -120px auto;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(255, 138, 28, 0.16) 0%, rgba(255, 138, 28, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.psi-reveal {
+    animation: psi-fade-up 420ms ease both;
+}
+
+@keyframes psi-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .navbar-vertical .nav-link {
+        margin-inline: 4px !important;
+    }
+
+    .card,
+    .table-card,
+    .tab_cadre_fixe,
+    .tab_cadre_postonly,
+    .main-content-card {
+        border-radius: 16px !important;
+    }
+
+    .glpi-logo,
+    .navbar-brand .glpi-logo,
+    .login-logo .glpi-logo {
+        height: 44px !important;
+    }
+}
