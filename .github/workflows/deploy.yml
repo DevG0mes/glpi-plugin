@@ -1,0 +1,31 @@
+name: Deploy Plugin GLPI (Rede Local)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Atualizar arquivos no GLPI
+        run: |
+          # Define o caminho do plugin no servidor
+          PLUGIN_DIR="/var/www/html/glpi/plugins/meuplugin"
+          
+          # Cria a pasta caso não exista
+          sudo mkdir -p $PLUGIN_DIR
+          
+          # Copia os arquivos ignorando pastas do git
+          sudo rsync -av --exclude='.git' --exclude='.github' ./ $PLUGIN_DIR/
+          
+          # Ajusta as permissões para o servidor web (Apache/Nginx)
+          sudo chown -R www-data:www-data $PLUGIN_DIR
+          
+          # Limpa o cache para forçar a leitura imediata do novo layout
+          sudo php /var/www/html/glpi/bin/console glpi:cache:clear
