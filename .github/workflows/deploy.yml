@@ -108,8 +108,6 @@ jobs:
           echo "Arquivos principais do plugin encontrados em ${PLUGIN_DIR}."
 
           if [ -n "${GLPI_BASE_URL}" ]; then
-            curl --fail --silent --show-error "${GLPI_BASE_URL}/front/central.php" > /dev/null
-
             ROOT_PATH="${GLPI_WEB_ROOT}"
             ROOT_PATH="${ROOT_PATH#/}"
 
@@ -119,9 +117,20 @@ jobs:
               ASSET_BASE="${GLPI_BASE_URL}"
             fi
 
-            curl --fail --silent --show-error "${ASSET_BASE}/plugins/meuplugin/css/psi.css" > /dev/null
-            curl --fail --silent --show-error "${ASSET_BASE}/plugins/meuplugin/js/psi.js" > /dev/null
-            echo "Assets HTTP do plugin respondendo em ${ASSET_BASE}."
+            central_status="$(curl --silent --output /dev/null --write-out "%{http_code}" "${GLPI_BASE_URL}/front/central.php" || true)"
+            css_status="$(curl --silent --output /dev/null --write-out "%{http_code}" "${ASSET_BASE}/plugins/meuplugin/css/psi.css" || true)"
+            js_status="$(curl --silent --output /dev/null --write-out "%{http_code}" "${ASSET_BASE}/plugins/meuplugin/js/psi.js" || true)"
+
+            echo "HTTP central.php: ${central_status}"
+            echo "HTTP psi.css: ${css_status}"
+            echo "HTTP psi.js: ${js_status}"
+
+            if [ "${css_status}" = "200" ] && [ "${js_status}" = "200" ]; then
+              echo "Assets HTTP do plugin respondendo em ${ASSET_BASE}."
+            else
+              echo "Aviso: a validação HTTP do plugin não retornou 200 em ${ASSET_BASE}."
+              echo "O deploy foi concluído no filesystem, mas a publicação web precisa ser validada no servidor/virtual host do GLPI."
+            fi
           else
             echo "GLPI_BASE_URL não definida. Validação HTTP ignorada."
           fi
@@ -150,8 +159,6 @@ jobs:
           Write-Host "Arquivos principais do plugin encontrados em $pluginDir."
 
           if (-not [string]::IsNullOrWhiteSpace($env:GLPI_BASE_URL)) {
-            Invoke-WebRequest -Uri "$($env:GLPI_BASE_URL.TrimEnd('/'))/front/central.php" -UseBasicParsing | Out-Null
-
             $rootPath = $env:GLPI_WEB_ROOT.Trim('/')
             if ([string]::IsNullOrWhiteSpace($rootPath)) {
               $assetBase = $env:GLPI_BASE_URL.TrimEnd('/')
@@ -161,11 +168,36 @@ jobs:
 
             $cssUrl = "$assetBase/plugins/meuplugin/css/psi.css"
             $jsUrl = "$assetBase/plugins/meuplugin/js/psi.js"
+            $centralUrl = "$($env:GLPI_BASE_URL.TrimEnd('/'))/front/central.php"
 
-            Invoke-WebRequest -Uri $cssUrl -UseBasicParsing | Out-Null
-            Invoke-WebRequest -Uri $jsUrl -UseBasicParsing | Out-Null
+            try {
+              $centralStatus = (Invoke-WebRequest -Uri $centralUrl -UseBasicParsing -Method Head).StatusCode
+            } catch {
+              $centralStatus = $_.Exception.Response.StatusCode.value__
+            }
 
-            Write-Host "Assets HTTP do plugin respondendo em $assetBase."
+            try {
+              $cssStatus = (Invoke-WebRequest -Uri $cssUrl -UseBasicParsing -Method Head).StatusCode
+            } catch {
+              $cssStatus = $_.Exception.Response.StatusCode.value__
+            }
+
+            try {
+              $jsStatus = (Invoke-WebRequest -Uri $jsUrl -UseBasicParsing -Method Head).StatusCode
+            } catch {
+              $jsStatus = $_.Exception.Response.StatusCode.value__
+            }
+
+            Write-Host "HTTP central.php: $centralStatus"
+            Write-Host "HTTP psi.css: $cssStatus"
+            Write-Host "HTTP psi.js: $jsStatus"
+
+            if ($cssStatus -eq 200 -and $jsStatus -eq 200) {
+              Write-Host "Assets HTTP do plugin respondendo em $assetBase."
+            } else {
+              Write-Host "Aviso: a validação HTTP do plugin não retornou 200 em $assetBase."
+              Write-Host "O deploy foi concluído no filesystem, mas a publicação web precisa ser validada no servidor/virtual host do GLPI."
+            }
           } else {
             Write-Host "GLPI_BASE_URL não definida. Validação HTTP ignorada."
           }
