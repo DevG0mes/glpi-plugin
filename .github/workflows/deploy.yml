@@ -1,4 +1,4 @@
-name: Deploy Plugin GLPI (Rede Local)
+﻿name: Deploy Plugin GLPI (Rede Local)
 
 on:
   push:
